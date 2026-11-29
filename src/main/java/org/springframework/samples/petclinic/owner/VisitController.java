@@ -15,10 +15,16 @@
  */
 package org.springframework.samples.petclinic.owner;
 
+import static okay.tiny.Fx.perform;
+
 import java.time.LocalDate;
 import java.util.Map;
-import java.util.Optional;
 
+import okay.tiny.Boundary;
+
+import org.springframework.samples.petclinic.owner.Clinic.Desk;
+import org.springframework.samples.petclinic.owner.Clinic.Outcome;
+import org.springframework.samples.petclinic.owner.Clinic.Owners;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
@@ -42,10 +48,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 class VisitController {
 
-	private final OwnerRepository owners;
+	/**
+	 * The clinic's programs are run here, under handlers made of the repository: put
+	 * once.
+	 */
+	private final Desk<?> desk;
 
 	public VisitController(OwnerRepository owners) {
-		this.owners = owners;
+		ClinicHandlers handlers = new ClinicHandlers(owners, null);
+		this.desk = Boundary.top().handler(handlers::today).handler(handlers::owners).as(Desk::new);
 	}
 
 	@InitBinder
@@ -63,9 +74,9 @@ class VisitController {
 	@ModelAttribute("visit")
 	public Visit loadPetWithVisit(@PathVariable("ownerId") int ownerId, @PathVariable("petId") int petId,
 			Map<String, Object> model) {
-		Optional<Owner> optionalOwner = owners.findById(ownerId);
-		Owner owner = optionalOwner.orElseThrow(() -> new IllegalArgumentException(
-				"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
+		Owner owner = this.desk.run(perform(new Owners.Find(ownerId)))
+			.orElseThrow(() -> new IllegalArgumentException(
+					"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
 
 		Pet pet = owner.getPet(petId);
 		if (pet == null) {
@@ -82,7 +93,7 @@ class VisitController {
 
 	@ModelAttribute("minVisitDate")
 	public LocalDate minVisitDate() {
-		return LocalDate.now().plusDays(1);
+		return this.desk.run(Clinic.firstVisitDate());
 	}
 
 	// Spring MVC calls method loadPetWithVisit(...) before initNewVisitForm is
@@ -97,16 +108,11 @@ class VisitController {
 	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/new")
 	public String processNewVisitForm(@ModelAttribute Owner owner, @PathVariable int petId, @Valid Visit visit,
 			BindingResult result, RedirectAttributes redirectAttributes) {
-		if (visit.getDate() != null && !visit.getDate().isAfter(LocalDate.now())) {
-			result.rejectValue("date", "typeMismatch.visitDate");
-		}
-
-		if (result.hasErrors()) {
+		if (this.desk
+			.run(Clinic.bookVisit(owner, petId, visit, result.hasErrors())) instanceof Outcome.Rejected rejected) {
+			ClinicHandlers.reject(result, rejected.problems());
 			return "pets/createOrUpdateVisitForm";
 		}
-
-		owner.addVisit(petId, visit);
-		this.owners.save(owner);
 		redirectAttributes.addFlashAttribute("message", "Your visit has been booked");
 		return "redirect:/owners/{ownerId}";
 	}

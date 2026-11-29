@@ -17,12 +17,13 @@ version = '4.0.0-SNAPSHOT'
 
 java {
   toolchain {
-    languageVersion = JavaLanguageVersion.of(17)
+    languageVersion = JavaLanguageVersion.of(21)
   }
 }
 
 repositories {
   mavenCentral()
+  maven { url = 'https://okay-effects.github.io/okay-tiny/maven' }
 }
 
 // Checkstyle 13+ requires JDK 21; v12 is the newest release that supports Java 17.
@@ -35,6 +36,7 @@ ext.webjarsBootstrapVersion = "5.3.9"
 dependencies {
   implementation 'org.springframework.boot:spring-boot-starter-cache'
   implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+  implementation 'io.github.okay-effects:okay-tiny:0.1.0'
   implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
   implementation 'org.springframework.boot:spring-boot-starter-webmvc'
   implementation 'org.springframework.boot:spring-boot-starter-validation'
