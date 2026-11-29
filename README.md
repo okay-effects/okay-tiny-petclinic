@@ -1,3 +1,28 @@
+# Spring PetClinic on okay-tiny
+
+A fork of [Spring PetClinic](https://github.com/spring-projects/spring-petclinic) in which the rules of its pages
+of owners, pets and visits are programs over algebraic effects, written with
+[okay-tiny](https://github.com/okay-effects/okay-tiny); the rest of the application is PetClinic's. PetClinic's own
+tests pass as they are.
+
+| File | Is |
+|---|---|
+| [`owner/Clinic.java`](src/main/java/org/springframework/samples/petclinic/owner/Clinic.java) | the rules — a pet's name used twice, a birth date after today, a visit not after today, an owner of another address, the pages of a search, a name taken at the same moment by another request — as programs over three effects: the owners, the kinds of pet, today. Nothing of Spring. A refusal is a value, which the controller puts into its `BindingResult` |
+| [`owner/ClinicHandlers.java`](src/main/java/org/springframework/samples/petclinic/owner/ClinicHandlers.java) | where the effects are answered: Spring Data's repositories, the system's clock; the database's unique constraint turned into an answer |
+| `OwnerController`, `PetController`, `VisitController` | the same constructors, views, model attributes and redirects: they run the programs under the handlers, put once |
+| [`ClinicTests.java`](src/test/java/org/springframework/samples/petclinic/owner/ClinicTests.java) | the rules under handlers in memory and a day that stands still: no Spring, no database, no mocks |
+
+What it took: Java 21 (okay-tiny's) in place of 17, and the dependency
+`io.github.okay-effects:okay-tiny:0.1.0` from `https://okay-effects.github.io/okay-tiny/maven`. The changes are
+the commits on top of PetClinic's own history. What okay-tiny is and how it meets Spring:
+[docs/spring.md](https://github.com/okay-effects/okay-tiny/blob/master/docs/spring.md).
+
+Licensed as PetClinic is, under the Apache License 2.0.
+
+---
+
+The rest is PetClinic's own README.
+
 # Spring PetClinic Sample Application [![Build Status](https://github.com/spring-projects/spring-petclinic/actions/workflows/maven-build.yml/badge.svg)](https://github.com/spring-projects/spring-petclinic/actions/workflows/maven-build.yml)[![Build Status](https://github.com/spring-projects/spring-petclinic/actions/workflows/gradle-build.yml/badge.svg)](https://github.com/spring-projects/spring-petclinic/actions/workflows/gradle-build.yml)
 
 [![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/spring-projects/spring-petclinic) [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=7517918)
