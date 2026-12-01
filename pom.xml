@@ -52,7 +52,7 @@
     </dependency>
     <dependency>
       <groupId>io.github.okay-effects</groupId>
-      <artifactId>okay-tiny</artifactId>
+      <artifactId>okay-tiny-direct</artifactId>
       <version>0.1.0</version>
     </dependency>
     <dependency>
@@ -162,6 +162,22 @@
 
   <build>
     <plugins>
+      <plugin>
+        <!-- okay-tiny-direct: the rules in direct style (@Direct, $) are rewritten by a plugin of javac, which works
+             on javac's own trees: javac runs in a process of its own, with them opened -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <fork>true</fork>
+          <compilerArgs>
+            <arg>-Xplugin:OkayDirect</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-enforcer-plugin</artifactId>

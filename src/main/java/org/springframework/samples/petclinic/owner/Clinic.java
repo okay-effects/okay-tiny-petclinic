@@ -17,6 +17,7 @@ package org.springframework.samples.petclinic.owner;
 
 import static okay.tiny.Fx.perform;
 import static okay.tiny.Fx.pure;
+import static okay.tiny.direct.Do.$;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -27,6 +28,7 @@ import java.util.Optional;
 import okay.tiny.Boundary;
 import okay.tiny.Fx.Comp;
 import okay.tiny.Fx.Op;
+import okay.tiny.direct.Direct;
 
 /**
  * What the pages of owners, pets and visits decide, as programs over the effects they
@@ -196,50 +198,50 @@ final class Clinic {
 	/**
 	 * A new pet of the owner. `invalid`: the form's own validation refused it already.
 	 */
+	@Direct
 	static <R extends Owners & Today> Comp<Outcome, R> addPet(Owner owner, Pet pet, boolean invalid) {
-		return perform(new Today.Date()).flatMap(today -> {
-			List<Problem> problems = new ArrayList<>();
-			if (hasText(pet.getName()) && pet.isNew() && owner.getPet(pet.getName(), true) != null) {
-				problems.add(DUPLICATE_NAME);
-			}
-			bornBy(pet, today, problems);
-			if (invalid || !problems.isEmpty()) {
-				return pure(new Outcome.Rejected(problems));
-			}
-			owner.addPet(pet);
-			return saved(owner);
-		});
+		LocalDate today = $(perform(new Today.Date()));
+		List<Problem> problems = new ArrayList<>();
+		if (hasText(pet.getName()) && pet.isNew() && owner.getPet(pet.getName(), true) != null) {
+			problems.add(DUPLICATE_NAME);
+		}
+		bornBy(pet, today, problems);
+		if (invalid || !problems.isEmpty()) {
+			return pure(new Outcome.Rejected(problems));
+		}
+		owner.addPet(pet);
+		return saved(owner);
 	}
 
 	/** A pet of the owner changed: its name, its birth date, its kind. */
+	@Direct
 	static <R extends Owners & Today> Comp<Outcome, R> updatePet(Owner owner, Pet pet, boolean invalid) {
-		return perform(new Today.Date()).flatMap(today -> {
-			List<Problem> problems = new ArrayList<>();
-			if (hasText(pet.getName())) {
-				Pet named = owner.getPet(pet.getName(), false);
-				if (named != null && !Objects.equals(named.getId(), pet.getId())) {
-					problems.add(DUPLICATE_NAME);
-				}
+		LocalDate today = $(perform(new Today.Date()));
+		List<Problem> problems = new ArrayList<>();
+		if (hasText(pet.getName())) {
+			Pet named = owner.getPet(pet.getName(), false);
+			if (named != null && !Objects.equals(named.getId(), pet.getId())) {
+				problems.add(DUPLICATE_NAME);
 			}
-			bornBy(pet, today, problems);
-			if (invalid || !problems.isEmpty()) {
-				return pure(new Outcome.Rejected(problems));
-			}
-			Integer id = pet.getId();
-			if (id == null) {
-				throw new IllegalStateException("'pet.getId()' must not be null");
-			}
-			Pet existing = owner.getPet(id);
-			if (existing != null) {
-				existing.setName(pet.getName());
-				existing.setBirthDate(pet.getBirthDate());
-				existing.setType(pet.getType());
-			}
-			else {
-				owner.addPet(pet);
-			}
-			return saved(owner);
-		});
+		}
+		bornBy(pet, today, problems);
+		if (invalid || !problems.isEmpty()) {
+			return pure(new Outcome.Rejected(problems));
+		}
+		Integer id = pet.getId();
+		if (id == null) {
+			throw new IllegalStateException("'pet.getId()' must not be null");
+		}
+		Pet existing = owner.getPet(id);
+		if (existing != null) {
+			existing.setName(pet.getName());
+			existing.setBirthDate(pet.getBirthDate());
+			existing.setType(pet.getType());
+		}
+		else {
+			owner.addPet(pet);
+		}
+		return saved(owner);
 	}
 
 	private static void bornBy(Pet pet, LocalDate today, List<Problem> problems) {
@@ -252,9 +254,10 @@ final class Clinic {
 	 * Saved at once; a name taken at the same moment by another is refused as any
 	 * duplicate is.
 	 */
+	@Direct
 	private static <R extends Owners> Comp<Outcome, R> saved(Owner owner) {
-		return perform(new Owners.SaveAndFlush(owner))
-			.map(saved -> saved ? DONE : new Outcome.Rejected(List.of(DUPLICATE_NAME)));
+		boolean saved = $(perform(new Owners.SaveAndFlush(owner)));
+		return pure(saved ? DONE : new Outcome.Rejected(List.of(DUPLICATE_NAME)));
 	}
 
 	private static boolean hasText(String text) {
@@ -269,17 +272,18 @@ final class Clinic {
 	}
 
 	/** A visit booked for a pet of the owner: on a day after today. */
+	@Direct
 	static <R extends Owners & Today> Comp<Outcome, R> bookVisit(Owner owner, int petId, Visit visit, boolean invalid) {
-		return perform(new Today.Date()).flatMap(today -> {
-			if (visit.getDate() != null && !visit.getDate().isAfter(today)) {
-				return pure(new Outcome.Rejected(List.of(new Problem("date", "typeMismatch.visitDate", null))));
-			}
-			if (invalid) {
-				return pure(new Outcome.Rejected(List.of()));
-			}
-			owner.addVisit(petId, visit);
-			return perform(new Owners.Save(owner)).map(saved -> DONE);
-		});
+		LocalDate today = $(perform(new Today.Date()));
+		if (visit.getDate() != null && !visit.getDate().isAfter(today)) {
+			return pure(new Outcome.Rejected(List.of(new Problem("date", "typeMismatch.visitDate", null))));
+		}
+		if (invalid) {
+			return pure(new Outcome.Rejected(List.of()));
+		}
+		owner.addVisit(petId, visit);
+		$(perform(new Owners.Save(owner)));
+		return pure(DONE);
 	}
 
 }
