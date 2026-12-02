@@ -1,1 +1,8 @@
+pluginManagement {
+  repositories {
+    maven { url = 'https://okay-effects.github.io/okay-tiny/maven' }
+    gradlePluginPortal()
+  }
+}
+
 rootProject.name = 'spring-petclinic'

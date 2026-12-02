@@ -15,8 +15,9 @@ tests pass as they are.
 What it took: Java 21 (okay-tiny's) in place of 17, and the dependency
 `io.github.okay-effects:okay-tiny-direct:0.1.0` from `https://okay-effects.github.io/okay-tiny/maven` — okay-tiny,
 and its plugin of javac, so that the rules that ask a step (today's date, the database) are written in direct
-style: `LocalDate today = $(perform(new Today.Date()));`, the rest plain Java (`@Direct`; build.gradle and pom.xml
-run javac with the plugin). The changes are
+style: `LocalDate today = $(perform(new Today.Date()));`, the rest plain Java (`@Direct`). In build.gradle that is
+one line, the plugin `id 'io.github.okay-effects.direct' version '0.1.0'` (its repository in settings.gradle); pom.xml
+runs javac with the plugin by hand. The changes are
 the commits on top of PetClinic's own history. What okay-tiny is and how it meets Spring:
 [docs/spring.md](https://github.com/okay-effects/okay-tiny/blob/master/docs/spring.md).
 

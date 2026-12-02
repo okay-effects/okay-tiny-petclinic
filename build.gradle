@@ -8,6 +8,8 @@ plugins {
   id 'org.cyclonedx.bom' version '3.6.1'
   id 'io.spring.javaformat' version '0.0.48'
   id "io.spring.nohttp" version "0.0.11"
+  // okay-tiny-direct: the rules in direct style (@Direct, $) are rewritten by a plugin of javac, which this wires in
+  id 'io.github.okay-effects.direct' version '0.1.0'
 }
 
 gradle.startParameter.excludedTaskNames += [ "checkFormatAot", "checkFormatAotTest" ]
@@ -36,8 +38,6 @@ ext.webjarsBootstrapVersion = "5.3.9"
 dependencies {
   implementation 'org.springframework.boot:spring-boot-starter-cache'
   implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-  implementation 'io.github.okay-effects:okay-tiny-direct:0.1.0'
-  annotationProcessor 'io.github.okay-effects:okay-tiny-direct:0.1.0'
   implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
   implementation 'org.springframework.boot:spring-boot-starter-webmvc'
   implementation 'org.springframework.boot:spring-boot-starter-validation'
@@ -64,16 +64,6 @@ dependencies {
 
 jacoco {
   toolVersion = jacocoVersion
-}
-
-// okay-tiny-direct: the rules in direct style (@Direct, $) are rewritten by a plugin of javac, which works on javac's
-// own trees: javac runs in a process of its own, with them opened
-tasks.named('compileJava') {
-  options.compilerArgs.add('-Xplugin:OkayDirect')
-  options.fork = true
-  options.forkOptions.jvmArgs = ['api', 'code', 'tree', 'util'].collect {
-    "--add-exports=jdk.compiler/com.sun.tools.javac.$it=ALL-UNNAMED".toString()
-  }
 }
 
 tasks.named('test') {
