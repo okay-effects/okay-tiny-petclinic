@@ -169,6 +169,14 @@
         <artifactId>maven-compiler-plugin</artifactId>
         <configuration>
           <fork>true</fork>
+          <!-- the plugin, and okay-tiny-check with it: javac finds them on the processor path -->
+          <annotationProcessorPaths>
+            <path>
+              <groupId>io.github.okay-effects</groupId>
+              <artifactId>okay-tiny-direct</artifactId>
+              <version>0.1.0</version>
+            </path>
+          </annotationProcessorPaths>
           <compilerArgs>
             <arg>-Xplugin:OkayDirect</arg>
             <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
