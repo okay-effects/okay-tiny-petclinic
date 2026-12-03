@@ -20,7 +20,7 @@ import static okay.tiny.Fx.perform;
 import java.time.LocalDate;
 import java.util.Map;
 
-import okay.tiny.Boundary;
+import okay.tiny.Has;
 
 import org.springframework.samples.petclinic.owner.Clinic.Desk;
 import org.springframework.samples.petclinic.owner.Clinic.Outcome;
@@ -56,7 +56,10 @@ class VisitController {
 
 	public VisitController(OwnerRepository owners) {
 		ClinicHandlers handlers = new ClinicHandlers(owners, null);
-		this.desk = Boundary.top().handler(handlers::today).handler(handlers::owners).as(Desk::new);
+		this.desk = Has.top()
+			.then(p -> Puts.today(p, handlers.today()))
+			.then(p -> Puts.owners(p, handlers.owners()))
+			.then(p -> Has.as(p, Desk::new));
 	}
 
 	@InitBinder

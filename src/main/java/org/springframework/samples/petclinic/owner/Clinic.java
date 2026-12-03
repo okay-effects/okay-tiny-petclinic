@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import okay.tiny.Boundary;
+import okay.tiny.Has;
 import okay.tiny.Fx.Comp;
 import okay.tiny.Fx.Op;
 import okay.tiny.direct.Direct;
@@ -139,18 +139,18 @@ final class Clinic {
 	 * The entry points of the owners' and the visits' pages: these effects, and their
 	 * handlers put once.
 	 */
-	static final class Desk<V extends Owners & Today> extends Boundary.Named<V> {
+	static final class Desk<V extends Owners & Today> extends Has.Named<V> {
 
-		Desk(Boundary.Fixed<? extends V> handlers) {
+		Desk(Has.Fixed<? extends V> handlers) {
 			super(handlers);
 		}
 
 	}
 
 	/** The entry points of the pets' pages: the kinds of pet too. */
-	static final class PetDesk<V extends Owners & PetTypes & Today> extends Boundary.Named<V> {
+	static final class PetDesk<V extends Owners & PetTypes & Today> extends Has.Named<V> {
 
-		PetDesk(Boundary.Fixed<? extends V> handlers) {
+		PetDesk(Has.Fixed<? extends V> handlers) {
 			super(handlers);
 		}
 

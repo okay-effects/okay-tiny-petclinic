@@ -20,7 +20,7 @@ import static okay.tiny.Fx.perform;
 import java.util.Collection;
 import java.util.Optional;
 
-import okay.tiny.Boundary;
+import okay.tiny.Has;
 
 import org.springframework.samples.petclinic.owner.Clinic.Outcome;
 import org.springframework.samples.petclinic.owner.Clinic.Owners;
@@ -61,11 +61,11 @@ class PetController {
 
 	public PetController(OwnerRepository owners, PetTypeRepository types) {
 		ClinicHandlers handlers = new ClinicHandlers(owners, types);
-		this.desk = Boundary.top()
-			.handler(handlers::today)
-			.handler(handlers::types)
-			.handler(handlers::owners)
-			.as(PetDesk::new);
+		this.desk = Has.top()
+			.then(p -> Puts.today(p, handlers.today()))
+			.then(p -> Puts.types(p, handlers.types()))
+			.then(p -> Puts.owners(p, handlers.owners()))
+			.then(p -> Has.as(p, PetDesk::new));
 	}
 
 	@ModelAttribute("types")

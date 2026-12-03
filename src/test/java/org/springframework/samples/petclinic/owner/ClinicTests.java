@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import okay.tiny.Boundary;
+import okay.tiny.Has;
 import okay.tiny.Fx.Handler;
 
 import org.junit.jupiter.api.Test;
@@ -94,7 +94,10 @@ class ClinicTests {
 
 	final InMemory clinic = new InMemory();
 
-	final Desk<?> desk = Boundary.top().handler(this.clinic::today).handler(this.clinic::owners).as(Desk::new);
+	final Desk<?> desk = Has.top()
+		.then(p -> Puts.today(p, this.clinic.today()))
+		.then(p -> Puts.owners(p, this.clinic.owners()))
+		.then(p -> Has.as(p, Desk::new));
 
 	static Owner owner(String lastName) {
 		Owner owner = new Owner();
