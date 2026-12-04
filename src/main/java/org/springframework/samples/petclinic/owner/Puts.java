@@ -34,19 +34,19 @@ final class Puts {
 	private Puts() {
 	}
 
-	static <P, M extends P, X, A, B> Has<M, ? extends Owners, X, B> owners(Has<P, M, A, B> in,
-			Handler<Owners, X, A, M> handler) {
-		return (Has<M, ? extends Owners, X, B>) Has.put(in, handler);
+	static <R, P, M extends P, X, A, B> Has<R, M, ? extends Owners, X, B> owners(Has<R, P, M, A, B> in,
+			Handler<Owners, X, A, ? super M> handler) {
+		return (Has<R, M, ? extends Owners, X, B>) Has.put(in, handler);
 	}
 
-	static <P, M extends P, X, A, B> Has<M, ? extends PetTypes, X, B> types(Has<P, M, A, B> in,
-			Handler<PetTypes, X, A, M> handler) {
-		return (Has<M, ? extends PetTypes, X, B>) Has.put(in, handler);
+	static <R, P, M extends P, X, A, B> Has<R, M, ? extends PetTypes, X, B> types(Has<R, P, M, A, B> in,
+			Handler<PetTypes, X, A, ? super M> handler) {
+		return (Has<R, M, ? extends PetTypes, X, B>) Has.put(in, handler);
 	}
 
-	static <P, M extends P, X, A, B> Has<M, ? extends Today, X, B> today(Has<P, M, A, B> in,
-			Handler<Today, X, A, M> handler) {
-		return (Has<M, ? extends Today, X, B>) Has.put(in, handler);
+	static <R, P, M extends P, X, A, B> Has<R, M, ? extends Today, X, B> today(Has<R, P, M, A, B> in,
+			Handler<Today, X, A, ? super M> handler) {
+		return (Has<R, M, ? extends Today, X, B>) Has.put(in, handler);
 	}
 
 }
